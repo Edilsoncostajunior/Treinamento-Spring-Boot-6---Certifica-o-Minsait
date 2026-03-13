@@ -1,0 +1,26 @@
+docker ps 
+
+docker exec -it d2bcc2c92233 bash
+
+mongosh --username root --password password --host localhost --port 27017
+
+show dbs
+
+use mydatabase
+
+db.createCollection("collection_customer")
+
+db.collection_customer.find()
+
+
+db.createCollection("customerentity")
+db.customerentity.insertOne({ descricao: "Cartoes de Pagamento", quantidade: 10 })
+db.customerentity.insertOne({ descricao: "Cartoes de Credito", quantidade: 20 })
+
+db.customerentity.find()
+
+db.createCollection("customer")
+db.customer.insertOne({ descricao: "Cartoes de Pagamento", quantidade: 10 })
+db.customer.insertOne({ descricao: "Cartoes de Credito", quantidade: 20 })
+
+db.customer.find()

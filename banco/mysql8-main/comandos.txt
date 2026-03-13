@@ -1,0 +1,68 @@
+mysql?allowPublicKeyRetrieval=true&useSSL=false
+
+docker-compose exec -it db bash
+
+mysql -u root -p
+
+
+
+-----------------------------------------------
+CREATE DATABASE invoice;
+
+
+CREATE TABLE invoice.customer (
+    customer_id INT PRIMARY KEY,
+    email VARCHAR(255) UNIQUE
+);
+
+
+CREATE TABLE invoice.products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) DEFAULT 0.00
+);
+
+CREATE TABLE invoice.orders (
+    order_id INT PRIMARY KEY,
+    order_date DATE,
+    customer_id INT,
+    FOREIGN KEY (customer_id) REFERENCES invoice.customer(customer_id)
+);
+
+CREATE TABLE invoice.orders_products (
+    order_id INT,
+    product_id INT,
+    FOREIGN KEY (order_id) REFERENCES invoice.orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES invoice.products(product_id)
+);
+
+
+
+CREATE TABLE invoice.products_image (
+    product_id INT UNIQUE,
+    product_image BLOB NOT NULL,
+    product_image_name VARCHAR(255) NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES invoice.products(product_id)
+);
+
+
+DELIMITER $$
+CREATE PROCEDURE invoice.sp_atualiza(
+    IN id int,
+    OUT preco decimal(10, 2)
+)
+BEGIN
+    UPDATE invoice.products
+    SET price = price + 0.5
+    WHERE product_id = id;
+	
+	SELECT price
+    INTO preco
+    FROM invoice.products
+    WHERE product_id = id;
+END $$
+DELIMITER ;
+
+
+CALL invoice.sp_atualiza (2,@valor);
+SELECT @valor;
